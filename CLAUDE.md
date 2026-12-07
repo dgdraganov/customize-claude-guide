@@ -26,18 +26,13 @@ Run everything from the repository root:
 
 ## Layout
 
-- `backend/`: Go module `example.com/acme-tasks`
-  - `cmd/server`, `cmd/migrate`: entry points
-  - `internal/api`: HTTP handlers and routing
-  - `internal/task`: domain model, validation, `Store` interface (Postgres + in-memory)
-  - `internal/db`: connection and embedded SQL migrations (`migrations/*.sql`)
-  - `internal/config`: environment configuration
-- `frontend/`: Vite app
-  - `src/api/`: the only code that calls the backend
-  - `src/hooks/`, `src/components/`: state and UI
-  - `src/types.ts`: shared types that mirror the Go JSON
-- The Vite dev server proxies `/api` to the Go backend, so the frontend
-  always calls relative URLs like `/api/tasks`.
+- `backend/`: Go API (module `example.com/acme-tasks`)
+- `frontend/`: React + TypeScript app (Vite)
+- `docker-compose.yml`: Postgres for local development
+
+Each part has its own `CLAUDE.md` (`backend/CLAUDE.md`, `frontend/CLAUDE.md`)
+with its layout, commands and gotchas. They load automatically when you work
+on files in that folder.
 
 ## Important
 
@@ -51,6 +46,12 @@ Run everything from the repository root:
 - Conventions: `.claude/rules/` (Go, React, migrations and test rules load
   automatically when you work on matching files)
 - Adding an endpoint end to end: `/new-api-endpoint <METHOD> <path>`
+- Reviewing: after finishing a feature or fix, have the `code-reviewer`
+  subagent review the changes before suggesting a commit.
+- Inspecting the database: use the `postgres` MCP server (read-only,
+  `mcp__postgres__*` tools) instead of running `psql`. Check the real schema
+  with it before writing queries or migrations. For longer data or
+  performance questions, delegate to the `db-analyst` subagent.
 
 <!-- @imports pull another file's contents into this one: -->
 See @README.md for how this repository is used as a Claude Code customization guide.

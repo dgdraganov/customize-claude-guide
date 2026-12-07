@@ -18,6 +18,10 @@ Rules come in two flavors:
 | **Always-on** | No frontmatter (or no `paths` field) | At session start, with the same priority as `.claude/CLAUDE.md` |
 | **Path-scoped** | `paths:` frontmatter with glob patterns | Only when Claude reads/edits a matching file (Read, Write, Edit, or a read-like Bash command such as `cat`/`head` on a single file) |
 
+Which kind a rule is depends **only** on its `paths` frontmatter, never on
+where the file sits inside `.claude/rules/` (see
+[Folders don't scope rules](#folders-dont-scope-rules--paths-does)).
+
 ## When to use rules
 
 Use a rule when you have **standing instructions** that Claude should simply
@@ -61,6 +65,43 @@ Use a rule when you have **standing instructions** that Claude should simply
   └── frontend/
       └── react.md
   ```
+
+### Folders don't scope rules — `paths` does
+
+Subfolders inside `.claude/rules/` are **purely organizational**. Claude Code
+finds every `.md` file in the tree, and the folder a file sits in has **no
+effect** on whether or when it loads. That's decided by the `paths`
+frontmatter alone:
+
+| File | Has `paths`? | When Claude Code loads it |
+|---|---|---|
+| `rules/general.md` | ❌ | Every session |
+| `rules/frontend/react.md` | ✅ `frontend/src/**/*.{ts,tsx}` | Only when Claude works with a matching file |
+| `rules/frontend/react.md` **without** `paths` | ❌ | Every session, even while Claude only touches Go code |
+| `rules/style.md` with `paths: ["frontend/**"]` | ✅ | Only for frontend files, even though it sits at the top level |
+
+The common mistake is to put a rule in `rules/frontend/` and assume it now
+only applies to the frontend. It doesn't: without `paths` it's an always-on
+rule that loads into every session. The scoping has to be spelled out:
+
+```yaml
+---
+paths:
+  - "frontend/src/**/*.{ts,tsx}"   # this, not the frontend/ folder, scopes the rule
+---
+```
+
+Use folders to make the rules easy to browse and own (for example per team
+with `CODEOWNERS`), and keep them consistent with `paths`. In this repo every
+rule in `backend/` or `frontend/` has a `paths` pattern for that part of the
+code, and the cross-cutting rules (`general.md`, `testing.md`) stay at the
+top level.
+
+| Structure | Good for |
+|---|---|
+| **Flat** (`rules/*.md`) | A handful of rules, a single-stack project |
+| **Grouped by area** (`rules/backend/`, `rules/frontend/`) | Several stacks or many rules; clear ownership per folder |
+| **Shared folder** (`rules/shared/`, a symlink) | Standards reused across repositories |
 
 - **Symlinks** are supported (circular links are handled gracefully):
 
@@ -121,6 +162,8 @@ folder (for user-level rules: the session's working directory).
 - **Be specific and actionable:** "Use Vitest; never Jest" beats "write good tests".
 - **Prefer path-scoped rules** for anything that isn't relevant everywhere —
   it keeps context lean and instructions relevant.
+- **Scope with `paths`, organize with folders.** Moving a rule into a
+  subfolder never changes when it loads.
 - **Keep rules short.** Long files dilute attention; move procedures into skills.
 - **Commit project rules** so the whole team (and CI agents) share them.
 - **Debug loading** with the `InstructionsLoaded` hook or `claude --debug`.

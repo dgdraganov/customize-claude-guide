@@ -13,7 +13,7 @@ We'll work through them one by one.
 
 ### Priority
 
-- [ ] **`.mcp.json`** (repo root)
+- [x] **`.mcp.json`** (repo root)
   Defines MCP servers for the project (a database, GitHub, a browser, …).
   It's committed, so the whole team shares the servers, and each person
   approves them the first time.
@@ -22,7 +22,7 @@ We'll work through them one by one.
     It should point at the Docker Postgres on port 5433 (`acme_tasks` database).
   - Add `mcp.README.md`.
 
-- [ ] **`.claude/agents/*.md`**
+- [x] **`.claude/agents/*.md`**
   Custom subagents: specialists with their own system prompt, tool list and
   model (for example a code reviewer or a test writer). Markdown with
   frontmatter (`name`, `description`, `tools`, `model`, …), similar to skills.

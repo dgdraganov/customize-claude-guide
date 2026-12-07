@@ -38,6 +38,7 @@ make dev       # API on :8080, frontend on http://localhost:5173
 .
 ├── CLAUDE.md                     # Project instructions, loaded every session
 ├── CLAUDE.local.md               # Your personal project instructions (git-ignored)
+├── .mcp.json                     # MCP servers shared with the team (read-only Postgres)
 ├── .claude/
 │   ├── settings.json             # Team settings: permissions, env, hooks
 │   ├── settings.local.json       # Your personal settings (git-ignored)
@@ -49,6 +50,9 @@ make dev       # API on :8080, frontend on http://localhost:5173
 │   │   │   └── migrations.md     #   loaded for migration files
 │   │   └── frontend/
 │   │       └── react.md          #   loaded for frontend/src/**/*.{ts,tsx}
+│   ├── agents/                   # Subagents: specialists with their own context and tools
+│   │   ├── code-reviewer.md      #   read-only review of uncommitted changes
+│   │   └── db-analyst.md         #   answers database questions via the MCP server
 │   ├── skills/                   # Reusable workflows, also /slash-commands
 │   │   ├── write-commit-message/ #   Claude can use it on its own
 │   │   └── new-api-endpoint/     #   runs only when you type the command
@@ -62,7 +66,9 @@ make dev       # API on :8080, frontend on http://localhost:5173
 ├── Makefile                      # One entry point for every command
 ├── rules.README.md               # Guide: rules
 ├── skills.README.md              # Guide: skills
-└── settings.README.md            # Guide: settings, permissions and hooks
+├── settings.README.md            # Guide: settings, permissions and hooks
+├── mcp.README.md                 # Guide: MCP servers
+└── agents.README.md              # Guide: subagents
 ```
 
 ## How each customization serves this app
@@ -77,12 +83,15 @@ make dev       # API on :8080, frontend on http://localhost:5173
 | `rules/testing.md` | Two test stacks, one set of conventions: table-driven Go tests, Testing Library queries by role |
 | `/new-api-endpoint` | Adding an endpoint touches 6+ files across both stacks. The skill walks through them in order |
 | `write-commit-message` | Consistent Conventional Commits messages, using only read-only git commands |
+| `code-reviewer` subagent | Reviews the diff with fresh eyes and no edit tools, against this project's real risks (Go/TS contract drift, edited migrations) |
+| `db-analyst` subagent | Answers data and performance questions through the read-only MCP server, keeping long query results out of the main conversation |
 | `permissions.allow` | `make test`, `go test` and `npm run lint` run without prompts |
 | `permissions.ask` | `make migrate` changes the database and `go get` / `npm install` add dependencies, so Claude asks first |
 | `permissions.deny` | `.env` holds the database URL, and lockfiles must only change through `go mod` / `npm` |
 | `session-context.sh` hook | Claude knows at startup whether Postgres is running, so it doesn't start a backend that can't connect |
 | `block-dangerous-bash.sh` hook | Blocks `DROP TABLE` and `docker compose down -v`, which would wipe the local database |
 | `format-file.sh` hook | Every Go file is gofmt'ed and every TS file Prettier'd, so `make lint` stays green |
+| `.mcp.json` (`postgres`) | Claude reads the real schema and data through a read-only server instead of guessing from Go code or running `psql` |
 | `settings.local.json` | Your own `DATABASE_URL`, Docker permissions, model and notifications |
 
 ## The building blocks
@@ -93,9 +102,11 @@ make dev       # API on :8080, frontend on http://localhost:5173
 | `CLAUDE.local.md` | Personal notes for this project | Every session | ❌ Git-ignored |
 | `.claude/rules/` | Focused standing instructions, optionally scoped to file paths | Every session, or when matching files are used | ✅ Committed |
 | `.claude/skills/` | Step-by-step workflows Claude runs on demand | When invoked, by you or by Claude | ✅ Committed |
+| `.claude/agents/` | Subagents with their own context, tools and model | Only their description, until Claude delegates | ✅ Committed |
 | `.claude/settings.json` | Enforced configuration: permissions, env, hooks, MCP servers | Every session | ✅ Committed |
 | `.claude/settings.local.json` | Personal overrides: model, extra permissions, notifications | Every session | ❌ Git-ignored |
 | `.claude/hooks/` | Scripts that hooks in the settings files run | When their hook event fires | ✅ Committed |
+| `.mcp.json` | MCP servers: tools and data from outside the repo | At startup, after approval | ✅ Committed |
 
 ### Instructions vs. configuration
 
@@ -118,10 +129,12 @@ or a hook. If it's guidance, write it as an instruction.
 | Keep coding conventions organized by topic | A rule in `.claude/rules/` |
 | Apply conventions only to some files (tests, API, frontend) | A rule with `paths:` |
 | Package a repeatable workflow or a `/command` | A skill in `.claude/skills/` |
+| Hand off self-contained work with its own tools and fresh context | A subagent in `.claude/agents/` |
 | Let Claude run safe commands without asking | `permissions.allow` in settings |
 | Block access to secrets or dangerous commands | `permissions.deny` in settings |
 | Run a script automatically (format, check, notify) | A hook in settings |
 | Change my model, notifications or status line | `.claude/settings.local.json` |
+| Give Claude access to a database, tracker or other service | An MCP server in `.mcp.json` |
 
 ### Shared vs. personal
 
@@ -131,6 +144,7 @@ or a hook. If it's guidance, write it as an instruction.
 | Settings | `.claude/settings.json` | `.claude/settings.local.json` | `~/.claude/settings.json` |
 | Rules | `.claude/rules/` | — | `~/.claude/rules/` |
 | Skills | `.claude/skills/` | — | `~/.claude/skills/` |
+| Subagents | `.claude/agents/` | — | `~/.claude/agents/` |
 
 The two `.local` files are listed in [`.gitignore`](.gitignore). In this repo
 they're force-added (`git add -f`) so you can see them. In a real project,
@@ -145,6 +159,10 @@ keep them out of git.
 - **[settings.README.md](settings.README.md)**: both settings files
   explained line by line, permission rules, all hook types and events, and
   other common settings.
+- **[mcp.README.md](mcp.README.md)**: what MCP servers are, scopes, the
+  `.mcp.json` format, approval, and this repo's read-only Postgres server.
+- **[agents.README.md](agents.README.md)**: subagents vs. skills, every
+  frontmatter field, and why code review is a subagent here.
 
 ## Try it
 
@@ -169,7 +187,13 @@ claude
    `PreToolUse` hook stops the command and tells Claude why.
 6. **Format hook:** ask for a small Go change and check `git diff`: the
    file is already gofmt-formatted.
-7. **Inspect:** `/permissions` shows the active rules and `/hooks` the
+7. **MCP server:** ask *"what columns does the tasks table have, and how many
+   tasks are done?"*. Claude answers through the read-only `postgres` server
+   (run `make db-up` first). `/mcp` shows the server and its tools.
+8. **Subagents:** after a change, ask *"review my changes"*. Claude hands
+   the diff to `code-reviewer` and gets back only the findings. Ask a data
+   question and it goes to `db-analyst`. `/tasks` shows them running.
+9. **Inspect:** `/permissions` shows the active rules and `/hooks` the
    configured hooks.
 
 Claude Code asks you to trust the folder the first time. Hooks and `allow`
@@ -181,3 +205,5 @@ rules from committed files only take effect after you accept.
 - Skills: https://code.claude.com/docs/en/skills
 - Settings: https://code.claude.com/docs/en/settings
 - Hooks: https://code.claude.com/docs/en/hooks
+- MCP: https://code.claude.com/docs/en/mcp
+- Subagents: https://code.claude.com/docs/en/sub-agents

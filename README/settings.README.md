@@ -80,7 +80,11 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
       "Bash(git log *)",
       "WebFetch(domain:pkg.go.dev)",     // fetch docs from these sites
       "WebFetch(domain:react.dev)",
-      "WebFetch(domain:vite.dev)"
+      "WebFetch(domain:vite.dev)",
+      "mcp__postgres__list_schemas",     // read-only MCP tools from .mcp.json;
+      "mcp__postgres__list_objects",     // execute_sql still prompts
+      "mcp__postgres__get_object_details",
+      "mcp__postgres__explain_query"
     ],
     // Always asks first, even if another rule would allow it.
     "ask": [
