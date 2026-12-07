@@ -15,7 +15,7 @@ That means you can have many skills without paying a context cost for each.
 .claude/skills/
 └── new-api-endpoint/
     ├── SKILL.md        # required: frontmatter + instructions
-    ├── template.ts     # optional: referenced from SKILL.md
+    ├── handler_template.go  # optional: referenced from SKILL.md
     └── scripts/
         └── check.sh    # optional: run via ${CLAUDE_SKILL_DIR}/scripts/check.sh
 ```
@@ -210,6 +210,8 @@ exit code aborts the skill invocation. Admins can disable this feature with
 ## Examples in this repo
 
 - [`.claude/skills/write-commit-message/`](.claude/skills/write-commit-message/SKILL.md) — invoked by Claude automatically, with `allowed-tools`
-- [`.claude/skills/new-api-endpoint/`](.claude/skills/new-api-endpoint/SKILL.md) — manual only, with arguments and a bundled template
+- [`.claude/skills/new-api-endpoint/`](.claude/skills/new-api-endpoint/SKILL.md) — manual only, with arguments and a bundled Go template.
+  Adds an endpoint end to end: store method, handler, route, Go tests and the
+  frontend client function. Try `/new-api-endpoint GET /api/tasks/{id}`.
 
 Official docs: https://code.claude.com/docs/en/skills

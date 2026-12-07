@@ -1,6 +1,7 @@
-# Acme Tasks API
+# Acme Tasks
 
-REST API for a task-management app, built with TypeScript, Express, PostgreSQL and Vitest.
+A small to-do app: a Go REST API backed by PostgreSQL, and a React +
+TypeScript frontend built with Vite.
 
 <!--
   EXAMPLE: the root CLAUDE.md.
@@ -13,29 +14,43 @@ REST API for a task-management app, built with TypeScript, Express, PostgreSQL a
 
 ## Commands
 
-- `npm install`: install dependencies
-- `npm run dev`: start the dev server on http://localhost:3000
-- `npm test`: run all tests. Run one file with `npx vitest run <file>`
-- `npm run lint`: ESLint + Prettier check. Run it before finishing a task
-- `npm run db:migrate`: apply database migrations
+Run everything from the repository root:
 
-## Architecture
+- `make setup`: install Go and npm dependencies, create `.env`
+- `make db-up`: start Postgres in Docker (host port 5433)
+- `make migrate`: apply database migrations
+- `make dev`: run the API on http://localhost:8080 and the frontend on http://localhost:5173
+- `make test`: all tests (`make test-backend` / `make test-frontend` for one side)
+- `make lint`: `go vet` + gofmt check, ESLint + Prettier check
+- `make fmt`: format all code
 
-- `src/routes/`: one folder per resource, one file per handler
-- `src/services/`: business logic. Routes call services, never the database directly
-- `src/db/`: Drizzle schema and migrations
-- `src/lib/`: shared utilities (logging, errors, config)
+## Layout
+
+- `backend/`: Go module `example.com/acme-tasks`
+  - `cmd/server`, `cmd/migrate`: entry points
+  - `internal/api`: HTTP handlers and routing
+  - `internal/task`: domain model, validation, `Store` interface (Postgres + in-memory)
+  - `internal/db`: connection and embedded SQL migrations (`migrations/*.sql`)
+  - `internal/config`: environment configuration
+- `frontend/`: Vite app
+  - `src/api/`: the only code that calls the backend
+  - `src/hooks/`, `src/components/`: state and UI
+  - `src/types.ts`: shared types that mirror the Go JSON
+- The Vite dev server proxies `/api` to the Go backend, so the frontend
+  always calls relative URLs like `/api/tasks`.
 
 ## Important
 
-- Never edit files in `src/db/migrations/` by hand. Generate them with `npm run db:generate`.
-- Config comes from environment variables via `src/lib/config.ts`. Never read `process.env` elsewhere.
-- Ask before adding a new dependency.
+- The backend needs `DATABASE_URL`. Locally it comes from `.env` (loaded by the
+  Makefile). Never read or print `.env`; `.env.example` shows the format.
+- Never change an existing migration; add a new numbered file.
+- Ask before adding dependencies or running `make migrate`.
 
 ## More context
 
-- Coding style and testing conventions: `.claude/rules/` (loaded automatically)
-- Scaffolding new endpoints: `/new-api-endpoint`
+- Conventions: `.claude/rules/` (Go, React, migrations and test rules load
+  automatically when you work on matching files)
+- Adding an endpoint end to end: `/new-api-endpoint <METHOD> <path>`
 
 <!-- @imports pull another file's contents into this one: -->
-See @README.md for the project overview.
+See @README.md for how this repository is used as a Claude Code customization guide.

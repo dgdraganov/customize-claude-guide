@@ -19,6 +19,7 @@ We'll work through them one by one.
   approves them the first time.
   - Add a `postgres` server: `settings.json` already enables it with
     `"enabledMcpjsonServers": ["postgres"]`, but no `.mcp.json` exists yet.
+    It should point at the Docker Postgres on port 5433 (`acme_tasks` database).
   - Add `mcp.README.md`.
 
 - [ ] **`.claude/agents/*.md`**
@@ -32,10 +33,10 @@ We'll work through them one by one.
   Personal project instructions, git-ignored. The file exists but is empty.
   - Fill it with realistic personal notes (local URLs, preferences).
 
-- [ ] **Nested `CLAUDE.md`** (e.g. `src/api/CLAUDE.md`)
+- [ ] **Nested `CLAUDE.md`** (e.g. `frontend/CLAUDE.md`)
   Instructions for one part of the codebase, loaded when Claude works with
   files in that folder.
-  - Add one small example.
+  - Add one small example, e.g. `frontend/CLAUDE.md` with Vite/React notes that only matter there.
 
 ### Mention in the README
 

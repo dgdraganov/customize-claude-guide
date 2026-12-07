@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
 # PostToolUse (Edit|Write): formats the file Claude just changed.
-# Uses the project's local Prettier only, so it never downloads anything.
+# - Go files: gofmt
+# - Frontend files: the frontend's own Prettier (never downloads anything)
 file=$(jq -r '.tool_input.file_path // ""' 2>/dev/null)
-case "$file" in *.ts|*.tsx|*.js) ;; *) exit 0 ;; esac
-prettier="${CLAUDE_PROJECT_DIR:-.}/node_modules/.bin/prettier"
-[ -x "$prettier" ] || exit 0
-"$prettier" --write "$file" >/dev/null 2>&1
+[ -f "$file" ] || exit 0
+root="${CLAUDE_PROJECT_DIR:-.}"
+
+case "$file" in
+  *.go)
+    command -v gofmt >/dev/null && gofmt -w "$file"
+    ;;
+  */frontend/*.ts | */frontend/*.tsx | */frontend/*.css | */frontend/*.json)
+    # Run from frontend/ so Prettier picks up .prettierrc and .prettierignore.
+    prettier="$root/frontend/node_modules/.bin/prettier"
+    [ -x "$prettier" ] && (cd "$root/frontend" && "$prettier" --write --log-level warn "$file") >/dev/null 2>&1
+    ;;
+esac
 exit 0

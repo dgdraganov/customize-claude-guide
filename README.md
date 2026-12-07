@@ -1,14 +1,36 @@
 # customize-claude-guide
 
 An example project that shows **how to customize Claude Code's behavior inside a
-repository**. Every file Claude Code reads from a project is here, filled
-with realistic examples and comments explaining what each one does.
+repository**. It's a small but real web app, a to-do list with a Go backend and
+a React + TypeScript frontend, set up with every file Claude Code reads from a
+project. Each file has comments explaining what it does.
 
 Clone it, look around, and copy the pieces you need into your own projects.
 
-> **About the example project:** the files describe a made-up TypeScript /
-> Express / PostgreSQL app called "Acme Tasks API". There's no application
-> code. The app only exists to make the examples concrete.
+## The app: Acme Tasks
+
+| Part | Stack |
+|---|---|
+| Backend | Go standard library (`net/http`, `log/slog`), PostgreSQL via `pgx`, embedded SQL migrations |
+| Frontend | React 19, TypeScript, Vite |
+| Database | PostgreSQL 17 in Docker Compose |
+| Tests | Go `testing` + `httptest`, Vitest + Testing Library |
+
+API: `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/{id}`,
+`DELETE /api/tasks/{id}`, `GET /api/health`.
+
+### Run it
+
+Requires Go 1.25+, Node 22+ and Docker.
+
+```bash
+make setup     # install dependencies, create .env from .env.example
+make db-up     # start Postgres (host port 5433)
+make migrate   # create the tables
+make dev       # API on :8080, frontend on http://localhost:5173
+```
+
+`make test` runs all tests and `make lint` runs all linters.
 
 ## What's in here
 
@@ -20,26 +42,55 @@ Clone it, look around, and copy the pieces you need into your own projects.
 │   ├── settings.json             # Team settings: permissions, env, hooks
 │   ├── settings.local.json       # Your personal settings (git-ignored)
 │   ├── rules/                    # Topic-based instructions
-│   │   ├── code-style.md         #   always loaded
-│   │   └── testing.md            #   loaded only when test files are touched
+│   │   ├── general.md            #   always loaded: API contract, dependencies
+│   │   ├── testing.md            #   loaded for Go and frontend test files
+│   │   ├── backend/
+│   │   │   ├── go.md             #   loaded for backend/**/*.go
+│   │   │   └── migrations.md     #   loaded for migration files
+│   │   └── frontend/
+│   │       └── react.md          #   loaded for frontend/src/**/*.{ts,tsx}
 │   ├── skills/                   # Reusable workflows, also /slash-commands
 │   │   ├── write-commit-message/ #   Claude can use it on its own
 │   │   └── new-api-endpoint/     #   runs only when you type the command
 │   └── hooks/                    # Scripts that settings.json runs automatically
-│       ├── session-context.sh
-│       ├── block-dangerous-bash.sh
-│       └── format-file.sh
+│       ├── session-context.sh    #   branch, commits, database status at startup
+│       ├── block-dangerous-bash.sh  # blocks rm -rf, DROP TABLE, force push, …
+│       └── format-file.sh        #   gofmt / Prettier after every edit
+├── backend/                      # Go API
+├── frontend/                     # React app
+├── docker-compose.yml            # Postgres
+├── Makefile                      # One entry point for every command
 ├── rules.README.md               # Guide: rules
 ├── skills.README.md              # Guide: skills
 └── settings.README.md            # Guide: settings, permissions and hooks
 ```
+
+## How each customization serves this app
+
+| Customization | The real problem it solves here |
+|---|---|
+| `CLAUDE.md` | Claude learns the `make` commands, the layout and the non-obvious rules (Postgres runs on port 5433, migrations are append-only) without exploring |
+| `rules/general.md` | The Go structs and the TypeScript types must stay in sync, so changing one means changing both |
+| `rules/backend/go.md` | Handlers must go through `task.Store`, never SQL, and every store method needs a Postgres **and** an in-memory version |
+| `rules/backend/migrations.md` | Editing an applied migration silently breaks other people's databases. This rule only loads when a migration file is touched |
+| `rules/frontend/react.md` | Components never call `fetch`, and every button needs an accessible name, because the tests query by role |
+| `rules/testing.md` | Two test stacks, one set of conventions: table-driven Go tests, Testing Library queries by role |
+| `/new-api-endpoint` | Adding an endpoint touches 6+ files across both stacks. The skill walks through them in order |
+| `write-commit-message` | Consistent Conventional Commits messages, using only read-only git commands |
+| `permissions.allow` | `make test`, `go test` and `npm run lint` run without prompts |
+| `permissions.ask` | `make migrate` changes the database and `go get` / `npm install` add dependencies, so Claude asks first |
+| `permissions.deny` | `.env` holds the database URL, and lockfiles must only change through `go mod` / `npm` |
+| `session-context.sh` hook | Claude knows at startup whether Postgres is running, so it doesn't start a backend that can't connect |
+| `block-dangerous-bash.sh` hook | Blocks `DROP TABLE` and `docker compose down -v`, which would wipe the local database |
+| `format-file.sh` hook | Every Go file is gofmt'ed and every TS file Prettier'd, so `make lint` stays green |
+| `settings.local.json` | Your own `DATABASE_URL`, Docker permissions, model and notifications |
 
 ## The building blocks
 
 | File / folder | What it's for | Loaded | Shared with the team? |
 |---|---|---|---|
 | `CLAUDE.md` | Project overview, key commands, things Claude can't guess | Every session | ✅ Committed |
-| `CLAUDE.local.md` | Personal notes for this project (your sandbox URLs, preferences) | Every session | ❌ Git-ignored |
+| `CLAUDE.local.md` | Personal notes for this project | Every session | ❌ Git-ignored |
 | `.claude/rules/` | Focused standing instructions, optionally scoped to file paths | Every session, or when matching files are used | ✅ Committed |
 | `.claude/skills/` | Step-by-step workflows Claude runs on demand | When invoked, by you or by Claude | ✅ Committed |
 | `.claude/settings.json` | Enforced configuration: permissions, env, hooks, MCP servers | Every session | ✅ Committed |
@@ -47,8 +98,6 @@ Clone it, look around, and copy the pieces you need into your own projects.
 | `.claude/hooks/` | Scripts that hooks in the settings files run | When their hook event fires | ✅ Committed |
 
 ### Instructions vs. configuration
-
-There are two kinds of customization:
 
 - **Instructions** (`CLAUDE.md`, `CLAUDE.local.md`, rules, skills) are
   Markdown that Claude *reads*. They guide its behavior, but Claude
@@ -76,8 +125,6 @@ or a hook. If it's guidance, write it as an instruction.
 
 ### Shared vs. personal
 
-Each kind has a team version and a personal version:
-
 | | Team (committed) | Personal (git-ignored) | All your projects |
 |---|---|---|---|
 | Instructions | `CLAUDE.md` | `CLAUDE.local.md` | `~/.claude/CLAUDE.md` |
@@ -91,8 +138,6 @@ keep them out of git.
 
 ## Guides
 
-Each building block has a detailed guide with every config field:
-
 - **[rules.README.md](rules.README.md)**: always-on vs. path-scoped rules,
   glob patterns, where rules live.
 - **[skills.README.md](skills.README.md)**: how skills are triggered, every
@@ -103,22 +148,29 @@ Each building block has a detailed guide with every config field:
 
 ## Try it
 
-Open the project in Claude Code and watch the customizations work:
+Start Claude Code from the repository root (not with `/cd` from another
+folder, or the hooks can't find their scripts):
 
 ```bash
 cd customize-claude-guide
 claude
 ```
 
-1. **Hooks:** at startup, `session-context.sh` gives Claude the current
-   branch and recent commits. Ask *"what branch am I on?"*.
-2. **Skills:** type `/` to see `/write-commit-message` and
-   `/new-api-endpoint` in the menu.
-3. **Permissions:** ask Claude to read `.env`. The `deny` rule blocks it.
-4. **Rules:** ask Claude to write a test in `src/` and it follows
-   `testing.md`, which loads only for test files.
-5. **Inspect:** run `/memory` to see the loaded instruction files,
-   `/permissions` for the active rules and `/hooks` for the configured hooks.
+1. **Startup hook:** ask *"is the database running?"*. Claude already knows
+   from `session-context.sh`.
+2. **Path-scoped rules:** ask Claude to add a `dueDate` field to tasks. When
+   it opens a migration, `migrations.md` loads; when it edits Go and TSX
+   files, `go.md` and `react.md` load. Run `/memory` to see which are active.
+3. **Skill:** run `/new-api-endpoint GET /api/tasks/{id}` and watch it go
+   from store to handler to tests to the frontend client.
+4. **Permissions:** ask Claude to show the contents of `.env`. The `deny`
+   rule blocks it. Ask it to run `make migrate`, and it has to ask you first.
+5. **Blocking hook:** ask Claude to "drop the tasks table with psql". The
+   `PreToolUse` hook stops the command and tells Claude why.
+6. **Format hook:** ask for a small Go change and check `git diff`: the
+   file is already gofmt-formatted.
+7. **Inspect:** `/permissions` shows the active rules and `/hooks` the
+   configured hooks.
 
 Claude Code asks you to trust the folder the first time. Hooks and `allow`
 rules from committed files only take effect after you accept.

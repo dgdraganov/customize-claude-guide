@@ -12,7 +12,7 @@ They're different from `CLAUDE.md` and rules:
 |---|---|---|
 | Format | Markdown | JSON |
 | What it is | Instructions Claude *reads* | Configuration Claude Code *enforces* |
-| Example | "Never edit migrations by hand" | `"deny": ["Edit(./src/db/migrations/**)"]` (actually blocked) |
+| Example | "Never edit lockfiles by hand" | `"deny": ["Edit(./backend/go.sum)"]` (actually blocked) |
 
 **Rule of thumb:** if it must *always* happen or *never* happen, put it in
 settings. If it's guidance, put it in `CLAUDE.md` or a rule.
@@ -61,30 +61,39 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
 
   "permissions": {
-    // Runs without asking: safe, read-only or routine commands.
+    // Runs without asking: tests, linters, builds and read-only git.
     "allow": [
-      "Bash(npm run lint)",              // this exact command
-      "Bash(npm run test *)",            // any command starting with "npm run test"
+      "Bash(make test)",                 // this exact command
+      "Bash(make test-backend)",
+      "Bash(make test-frontend)",
+      "Bash(make lint)",
+      "Bash(make fmt)",
+      "Bash(go test *)",                 // any command starting with "go test"
+      "Bash(go vet *)",
+      "Bash(go build *)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
       "Bash(npx vitest run *)",
       "Bash(git status)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "WebFetch(domain:expressjs.com)",  // fetch docs from this site
-      "WebFetch(domain:orm.drizzle.team)"
+      "WebFetch(domain:pkg.go.dev)",     // fetch docs from these sites
+      "WebFetch(domain:react.dev)",
+      "WebFetch(domain:vite.dev)"
     ],
     // Always asks first, even if another rule would allow it.
     "ask": [
       "Bash(git push *)",
-      "Bash(npm install *)",
-      "Bash(npm run db:migrate)"
+      "Bash(go get *)",                  // adds a Go dependency
+      "Bash(npm install *)",             // adds an npm dependency
+      "Bash(make migrate)"               // changes the database schema
     ],
     // Always blocked.
     "deny": [
-      "Read(./.env)",                    // keep secrets out of Claude's context
-      "Read(./.env.*)",
-      "Read(./secrets/**)",              // ** = everything below, recursively
-      "Edit(./src/db/migrations/**)",    // migrations are generated, never hand-edited
-      "Bash(curl *)",
+      "Read(./.env)",                    // holds DATABASE_URL; keep it out of Claude's context
+      "Edit(./backend/go.sum)",          // lockfiles change only through go mod / npm
+      "Edit(./frontend/package-lock.json)",
       "Bash(rm -rf *)"
     ],
     // Permission mode a session starts in (see "Permission modes" below).
@@ -93,15 +102,16 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
 
   // Environment variables set for every Claude Code session in this project.
   "env": {
-    "NODE_ENV": "development",
+    "GOTOOLCHAIN": "local",              // never auto-download a different Go version
     "DISABLE_TELEMETRY": "1"
   },
 
   // Scripts that run automatically. They live in .claude/hooks/ and receive
   // the event as JSON on stdin.
   "hooks": {
-    // At startup or resume: print the git branch and recent commits.
-    // On SessionStart, a hook's output is added to Claude's context.
+    // At startup or resume: print the git branch, recent commits and whether
+    // Postgres is running. On SessionStart, a hook's output is added to
+    // Claude's context.
     "SessionStart": [
       {
         "matcher": "startup|resume",
@@ -111,7 +121,8 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
       }
     ],
     // Before any shell command: block destructive ones (rm -rf, force push,
-    // DROP TABLE). Exit code 2 blocks the call and tells Claude why.
+    // DROP TABLE, docker compose down -v). Exit code 2 blocks the call and
+    // tells Claude why.
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -120,7 +131,7 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
         ]
       }
     ],
-    // After Claude edits or writes a file: format it with the project's Prettier.
+    // After Claude edits or writes a file: gofmt for Go, Prettier for frontend files.
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
@@ -143,6 +154,12 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
 > starting with `git diff`". Older configs write this as `Bash(git diff:*)`,
 > which still works but is the legacy form.
 
+> **Lesson learned while building this repo:** an earlier version denied
+> `Read(./.env.*)` to cover files like `.env.production`. It also matched
+> `.env.example`, so Claude couldn't create or read the safe example file.
+> Deny rules apply to writes as well as reads, so keep them as narrow as the
+> secret they protect.
+
 ## `.claude/settings.local.json` in this repo, explained
 
 ```jsonc
@@ -152,19 +169,19 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
   "permissions": {
     // Merged with the allow list from settings.json, not replacing it.
     "allow": [
-      "Bash(docker compose *)",   // my local dev stack
-      "Bash(npm run dev)",
-      "Edit(./src/**)"            // edit source files without asking
+      "Bash(docker compose *)",   // I'm fine with Claude managing my local Postgres
+      "Bash(make db-up)",
+      "Bash(make dev)",
+      "Edit(./backend/**)",       // edit source files without asking
+      "Edit(./frontend/src/**)"
     ],
-    // Give Claude access to a sibling repo outside this project.
-    "additionalDirectories": ["../acme-shared-types"],
     // Overrides "default" from settings.json: apply file edits without asking.
     "defaultMode": "acceptEdits"
   },
 
   // A machine-specific value that doesn't belong in a shared file.
   "env": {
-    "DATABASE_URL": "postgres://localhost:5432/acme_dev"
+    "DATABASE_URL": "postgres://acme:acme@localhost:5433/acme_tasks?sslmode=disable"
   },
 
   // Personal preferences.

@@ -2,3 +2,13 @@
 # Kept in this example repo on purpose (force-added) so readers can see them.
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Local environment (copy .env.example to .env)
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend
+backend/bin/

@@ -48,16 +48,18 @@ Use a rule when you have **standing instructions** that Claude should simply
 
 - User-level rules load **before** project rules, so project rules appear later
   in Claude's context. Neither set overrides the other.
-- Files are discovered **recursively** — organize them freely:
+- Files are discovered **recursively** — organize them freely. This repo
+  uses:
 
   ```
   .claude/rules/
-  ├── code-style.md
+  ├── general.md
   ├── testing.md
-  ├── frontend/
-  │   └── react.md
-  └── backend/
-      └── api.md
+  ├── backend/
+  │   ├── go.md
+  │   └── migrations.md
+  └── frontend/
+      └── react.md
   ```
 
 - **Symlinks** are supported (circular links are handled gracefully):
@@ -125,7 +127,12 @@ folder (for user-level rules: the session's working directory).
 
 ## Examples in this repo
 
-- [`.claude/rules/code-style.md`](.claude/rules/code-style.md) — always-on rule
-- [`.claude/rules/testing.md`](.claude/rules/testing.md) — path-scoped rule for test files
+| Rule | Kind | `paths` | Why it's scoped this way |
+|---|---|---|---|
+| [`general.md`](.claude/rules/general.md) | Always-on | — | The API contract and dependency policy matter in every task |
+| [`backend/go.md`](.claude/rules/backend/go.md) | Path-scoped | `backend/**/*.go` | Go conventions are noise while editing React code |
+| [`backend/migrations.md`](.claude/rules/backend/migrations.md) | Path-scoped | `backend/internal/db/migrations/*.sql` | Only relevant at the moment a migration is touched |
+| [`frontend/react.md`](.claude/rules/frontend/react.md) | Path-scoped | `frontend/src/**/*.{ts,tsx}` | Brace expansion matches `.ts` and `.tsx` |
+| [`testing.md`](.claude/rules/testing.md) | Path-scoped | `backend/**/*_test.go`, `frontend/src/**/*.test.{ts,tsx}` | One rule covering test files in both stacks |
 
 Official docs: https://code.claude.com/docs/en/memory

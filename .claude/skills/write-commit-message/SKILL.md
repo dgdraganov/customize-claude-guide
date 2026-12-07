@@ -1,7 +1,7 @@
 ---
 name: write-commit-message
 description: Writes a Conventional Commits message for the currently staged changes. Use when the user asks to commit, write a commit message, or describe staged changes.
-allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git log:*)
+allowed-tools: Bash(git diff *) Bash(git status) Bash(git log *)
 ---
 
 <!--
