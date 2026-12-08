@@ -1,7 +1,7 @@
 # Personal Claude Code files: stay on your machine, never committed.
-# Kept in this example repo on purpose (force-added) so readers can see them.
-.claude/settings.local.json
-CLAUDE.local.md
+# Here we add them because this is an example reposiotry! 
+# .claude/settings.local.json
+# CLAUDE.local.md
 
 # Local environment (copy .env.example to .env)
 .env

@@ -14,7 +14,7 @@ After the code, add one block with one to three points that map the Go
 concepts used in *that* code to their TypeScript equivalents:
 
 ```
-◆ Go ↔ TS ──────────────────────────────────────
+◆ Go <-> TS ──────────────────────────────────────
 - `if err != nil { return … }`: errors are return values, like a function that
   returns `Result<T, Error>` instead of throwing; there's no try/catch.
 - `Patch.Title *string`: a pointer that can be nil, the Go way to write an

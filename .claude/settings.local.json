@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(make db-up)",
+      "Bash(make dev)",
+      "Edit(./backend/**)",
+      "Edit(./frontend/src/**)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "env": {
+    "DATABASE_URL": "postgres://acme:acme@localhost:5433/acme_tasks?sslmode=disable"
+  },
+  "model": "opus",
+  "effortLevel": "high",
+  "alwaysThinkingEnabled": true,
+  "spinnerTipsEnabled": false,
+  "statusLine": {
+    "type": "command",
+    "command": "echo \"$(basename \"$PWD\") on $(git branch --show-current 2>/dev/null)\""
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v notify-send >/dev/null && notify-send 'Claude Code' 'Claude needs your permission!'"
+          }
+        ]
+      },
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v notify-send >/dev/null && notify-send 'Claude Code' 'Claude is waiting for your input!'"
+          }
+        ]
+      }
+    ]
+  }
+}
