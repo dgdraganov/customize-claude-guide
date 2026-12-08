@@ -209,8 +209,8 @@ exit code aborts the skill invocation. Admins can disable this feature with
 
 ## Examples in this repo
 
-- [`.claude/skills/write-commit-message/`](.claude/skills/write-commit-message/SKILL.md) — invoked by Claude automatically, with `allowed-tools`
-- [`.claude/skills/new-api-endpoint/`](.claude/skills/new-api-endpoint/SKILL.md) — manual only, with arguments and a bundled Go template.
+- [`.claude/skills/write-commit-message/`](../.claude/skills/write-commit-message/SKILL.md) — invoked by Claude automatically, with `allowed-tools`
+- [`.claude/skills/new-api-endpoint/`](../.claude/skills/new-api-endpoint/SKILL.md) — manual only, with arguments and a bundled Go template.
   Adds an endpoint end to end: store method, handler, route, Go tests and the
   frontend client function. Try `/new-api-endpoint GET /api/tasks/{id}`.
 

@@ -185,7 +185,7 @@ same `name`:
 
 ## Examples in this repo
 
-### [`code-reviewer`](.claude/agents/code-reviewer.md)
+### [`code-reviewer`](../.claude/agents/code-reviewer.md)
 
 | Setting | Why |
 |---|---|
@@ -196,7 +196,7 @@ same `name`:
 
 Try it: make a change, then ask *"review my changes"* or type `@agent-code-reviewer`.
 
-### [`db-analyst`](.claude/agents/db-analyst.md)
+### [`db-analyst`](../.claude/agents/db-analyst.md)
 
 | Setting | Why |
 |---|---|

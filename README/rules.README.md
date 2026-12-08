@@ -172,10 +172,10 @@ folder (for user-level rules: the session's working directory).
 
 | Rule | Kind | `paths` | Why it's scoped this way |
 |---|---|---|---|
-| [`general.md`](.claude/rules/general.md) | Always-on | — | The API contract and dependency policy matter in every task |
-| [`backend/go.md`](.claude/rules/backend/go.md) | Path-scoped | `backend/**/*.go` | Go conventions are noise while editing React code |
-| [`backend/migrations.md`](.claude/rules/backend/migrations.md) | Path-scoped | `backend/internal/db/migrations/*.sql` | Only relevant at the moment a migration is touched |
-| [`frontend/react.md`](.claude/rules/frontend/react.md) | Path-scoped | `frontend/src/**/*.{ts,tsx}` | Brace expansion matches `.ts` and `.tsx` |
-| [`testing.md`](.claude/rules/testing.md) | Path-scoped | `backend/**/*_test.go`, `frontend/src/**/*.test.{ts,tsx}` | One rule covering test files in both stacks |
+| [`general.md`](../.claude/rules/general.md) | Always-on | — | The API contract and dependency policy matter in every task |
+| [`backend/go.md`](../.claude/rules/backend/go.md) | Path-scoped | `backend/**/*.go` | Go conventions are noise while editing React code |
+| [`backend/migrations.md`](../.claude/rules/backend/migrations.md) | Path-scoped | `backend/internal/db/migrations/*.sql` | Only relevant at the moment a migration is touched |
+| [`frontend/react.md`](../.claude/rules/frontend/react.md) | Path-scoped | `frontend/src/**/*.{ts,tsx}` | Brace expansion matches `.ts` and `.tsx` |
+| [`testing.md`](../.claude/rules/testing.md) | Path-scoped | `backend/**/*_test.go`, `frontend/src/**/*.test.{ts,tsx}` | One rule covering test files in both stacks |
 
 Official docs: https://code.claude.com/docs/en/memory
