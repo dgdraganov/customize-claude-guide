@@ -97,6 +97,7 @@ make dev       # API on :8080, frontend on http://localhost:5173
 | `permissions.allow` | `make test`, `go test` and `npm run lint` run without prompts |
 | `permissions.ask` | `make migrate` changes the database and `go get` / `npm install` add dependencies, so Claude asks first |
 | `permissions.deny` | `.env` holds the database URL, and lockfiles must only change through `go mod` / `npm` |
+| `attribution.commit` | Commits carry no `Co-Authored-By: Claude` trailer. The `write-commit-message` skill says the same, but only the setting covers every commit |
 | `session-context.sh` hook | Claude knows at startup whether Postgres is running, so it doesn't start a backend that can't connect |
 | `block-dangerous-bash.sh` hook | Blocks `DROP TABLE` and `docker compose down -v`, which would wipe the local database |
 | `format-file.sh` hook | Every Go file is gofmt'ed and every TS file Prettier'd, so `make lint` stays green |

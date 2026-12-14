@@ -149,6 +149,10 @@ settings. If it's guidance, put it in `CLAUDE.md` or a rule.
   // Turns on the "postgres" server defined in the project's .mcp.json.
   "enabledMcpjsonServers": ["postgres"],
 
+  // Commits get no "Co-Authored-By: Claude ..." trailer. An empty string
+  // hides it; any other text replaces it. "pr" does the same for PR footers.
+  "attribution": { "commit": "" },
+
   // Delete local chat transcripts older than 30 days.
   "cleanupPeriodDays": 30
 }

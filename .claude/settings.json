@@ -68,5 +68,8 @@
   "enabledMcpjsonServers": [
     "postgres"
   ],
+  "attribution": {
+    "commit": ""
+  },
   "cleanupPeriodDays": 30
 }

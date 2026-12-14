@@ -30,4 +30,9 @@ allowed-tools: Bash(git diff *) Bash(git status) Bash(git log *)
   - The summary is imperative ("add", not "added"), lowercase, no trailing period, ≤ 50 chars.
   - Add a body only when the *why* isn't obvious from the summary.
   - Mark breaking changes with `!` after the type and a `BREAKING CHANGE:` footer.
+  - Never add a `Co-Authored-By:` trailer for Claude (for example
+    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`) or any other
+    AI attribution line. The message ends with the body or footer.
+    (`attribution.commit` in `.claude/settings.json` enforces this for
+    every commit, not only the ones this skill writes.)
 4. Show the message to the user and ask before running `git commit`.
