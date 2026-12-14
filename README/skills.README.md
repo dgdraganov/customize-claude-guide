@@ -15,7 +15,7 @@ That means you can have many skills without paying a context cost for each.
 .claude/skills/
 └── new-api-endpoint/
     ├── SKILL.md        # required: frontmatter + instructions
-    ├── handler_template.go  # optional: referenced from SKILL.md
+    ├── handler_template.md  # optional: referenced from SKILL.md
     └── scripts/
         └── check.sh    # optional: run via ${CLAUDE_SKILL_DIR}/scripts/check.sh
 ```

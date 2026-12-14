@@ -2,18 +2,19 @@
 name: new-api-endpoint
 description: Adds a new endpoint to the Go API end to end, from store method and handler to tests and the frontend client function.
 argument-hint: <METHOD> <path>   e.g. GET /api/tasks/{id}
-disable-model-invocation: true
+disable-model-invocation: false
+user-invocable: true
 ---
 
 <!--
-  EXAMPLE: a user-invoked skill with arguments and a supporting file.
-  - `disable-model-invocation: true` means Claude never triggers this on its
-    own; it runs only when the user types /new-api-endpoint. Use this for
-    workflows that touch many files and that you want to start deliberately.
-  - `argument-hint` is shown in the slash-command autocomplete.
-  - $ARGUMENTS is replaced with whatever the user types after the command.
-  - Skills can bundle extra files: handler_template.go lives next to this
-    SKILL.md and is read only when the skill runs.
+   EXAMPLE: a user-invoked skill with arguments and a supporting file.
+   - `disable-model-invocation: true` means Claude never triggers this on its
+   own; it runs only when the user types /new-api-endpoint. Use this for
+   workflows that touch many files and that you want to start deliberately.
+   - `argument-hint` is shown in the slash-command autocomplete.
+   - $ARGUMENTS is replaced with whatever the user types after the command.
+   - Skills can bundle extra files: handler_template.md lives next to this
+   SKILL.md and is read only when the skill runs.
 -->
 
 # Add an API Endpoint
@@ -30,9 +31,9 @@ Add this endpoint: **$ARGUMENTS**
    - Implement it in `memory.go` so handler tests can use it.
 
 3. **Handler** (`backend/internal/api/tasks.go`, or a new `<resource>.go`):
-   - Follow the structure in [handler_template.go](handler_template.go).
+   - Follow the structure in [handler_template.md](handler_template.md).
    - Validate input before calling the store; use `parseID`, `decodeJSON`,
-     `writeJSON`, `writeError` and `serverError` from the existing code.
+      `writeJSON`, `writeError` and `serverError` from the existing code.
 
 4. **Route.** Register it in `NewRouter` in `backend/internal/api/router.go`.
 

@@ -1,7 +1,12 @@
-// Reference template used by the /new-api-endpoint skill.
-// Claude reads this file only when the skill runs, so it costs no context
-// otherwise. It is not compiled: Go ignores folders that start with ".".
+# Handler template
 
+Reference template used by the `/new-api-endpoint` skill. Claude reads this
+file only when the skill runs, so it costs no context otherwise.
+
+It's a fragment of `package api`, kept as Markdown so editors (gopls) don't
+type-check it outside its package.
+
+```go
 package api
 
 // getTask handles GET /api/tasks/{id}.
@@ -28,7 +33,10 @@ func (h *taskHandler) getTask(w http.ResponseWriter, r *http.Request) {
 	// 4. Respond with JSON and the right status code.
 	writeJSON(w, http.StatusOK, t)
 }
+```
 
-// Register the route in NewRouter (router.go):
-//
-//	mux.HandleFunc("GET /api/tasks/{id}", tasks.getTask)
+Register the route in `NewRouter` (`router.go`):
+
+```go
+mux.HandleFunc("GET /api/tasks/{id}", tasks.getTask)
+```
